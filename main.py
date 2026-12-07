@@ -28,7 +28,7 @@ DEFAULT_PHOTO = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe"
 # Saare 8 packages par VIP New.jpg set rahegi
 PACKAGE_PHOTO = "VIP New.jpg"
 
-# Demo clips ki file save karne ke liye path (agar server restart ho toh json se load ho)
+# Demo clips ki file save karne ke liye path
 DEMO_CLIPS_FILE = "demo_clips.json"
 
 # ==================== DEFAULT 10 DEMO CLIPS ====================
@@ -109,41 +109,29 @@ def get_main_menu_keyboard():
 def get_demo_frame_caption(index: int, is_missing: bool = False) -> str:
     status_line = "⏳ *Is slot mein abhi video clip set nahi hai.*" if is_missing else "✅ *HD Preview Frame Active*"
     header = (
-        "╔═════════════════════════╗
-"
-        f"║   🎬 **DEMO FRAME {index} / 10**   ║
-"
+        "╔═════════════════════════╗\n"
+        f"║   🎬 **DEMO FRAME {index} / 10**   ║\n"
         "╚═════════════════════════╝"
     )
     if index == 10:
         body = (
-            f"{status_line}
-"
-            "✨ Yeh **Demo Clip 10 / 10 (Final Frame)** hai.
-"
+            f"{status_line}\n"
+            "✨ Yeh **Demo Clip 10 / 10 (Final Frame)** hai.\n"
             "🔥 Full VIP collection ke liye niche button par click karein!"
         )
     else:
         body = (
-            f"{status_line}
-"
-            f"✨ Yeh **Demo Clip {index} / 10** hai.
-"
+            f"{status_line}\n"
+            f"✨ Yeh **Demo Clip {index} / 10** hai.\n"
             "🎥 Next clip dekhne ke liye niche **Next Clip** dabaye."
         )
-    return f"{header}
-{body}"
-
-
+    return f"{header}\n{body}"
 # ==================== HANDLERS ====================
 async def start(update: Update, context):
     context.user_data.pop("awaiting_demo_slot", None)
     caption = (
-        "❤️ **Welcome to All Max Content Bot!** ❤️
-
-"
-        "✨ Aapka yahan swagat hai! Niche diye gaye files mein se apna pasandida option select karein:
-"
+        "❤️ **Welcome to All Max Content Bot!** ❤️\n\n"
+        "✨ Aapka yahan swagat hai! Niche diye gaye files mein se apna pasandida option select karein:\n"
     )
     current_photo = DYNAMIC_STORAGE.get("welcome_photo", DEFAULT_PHOTO)
 
@@ -174,7 +162,6 @@ async def set_demo_command(update: Update, context):
         await update.message.reply_text("⛔ Sirf admin hi demo clips set kar sakta hai.")
         return
 
-    # Agar user ne `/setdemo 3` likh kar sath video bheji ho
     args = context.args if context.args else []
     slot_num = None
     if args:
@@ -187,25 +174,18 @@ async def set_demo_command(update: Update, context):
         DEMO_CLIPS[str(slot_num)] = video_file_id
         save_demo_clips(DEMO_CLIPS)
         await update.message.reply_text(
-            f"✅ **Demo {slot_num} / 10 video clip set ho gayi hai!**
-
-"
-            f"📋 **File ID:**
-`{video_file_id}`",
+            f"✅ **Demo {slot_num} / 10 video clip set ho gayi hai!**\n\n"
+            f"📋 **File ID:**\n`{video_file_id}`",
             parse_mode="Markdown"
         )
         return
 
     context.user_data["awaiting_demo_slot"] = True
     await update.message.reply_text(
-        "🎬 **10 Demo Clips Set Mode**
-"
-        "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-"
-        "1️⃣ Apne phone se **video clip** bhejein (ya `/setdemo 1` ke sath video bhejein).
-"
-        "2️⃣ Video bhejne ke baad yahan likhkar batayein: **`demo 1`** se **`demo 10`** tak (jaise `demo 1`, `demo 5`, `demo 10`).
-"
+        "🎬 **10 Demo Clips Set Mode**\n"
+        "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n"
+        "1️⃣ Apne phone se **video clip** bhejein (ya `/setdemo 1` ke sath video bhejein).\n"
+        "2️⃣ Video bhejne ke baad yahan likhkar batayein: **`demo 1`** se **`demo 10`** tak (jaise `demo 1`, `demo 5`, `demo 10`).\n"
         "3️⃣ Aapki video usi number ke Demo Frame mein set ho jayegi!",
         parse_mode="Markdown"
     )
@@ -219,7 +199,6 @@ async def handle_demo_slot_text(update: Update, context):
         return
 
     raw_text = update.message.text.strip().lower()
-    # Accept formats like "demo 1", "demo1", "1" when in demo setup mode or starting with "demo "
     slot_num = None
     if raw_text.startswith("demo"):
         part = raw_text.replace("demo", "", 1).strip()
@@ -245,9 +224,7 @@ async def handle_demo_slot_text(update: Update, context):
     context.user_data.pop("awaiting_demo_slot", None)
 
     await update.message.reply_text(
-        f"✅ **Demo {slot_num} / 10 successfully set ho gaya!**
-
-"
+        f"✅ **Demo {slot_num} / 10 successfully set ho gaya!**\n\n"
         f"🎬 Ab jab koi **Demo Clip {slot_num}** kholega toh yeh video **Demo Frame {slot_num} / 10** ke andar play hogi.",
         parse_mode="Markdown"
     )
@@ -266,12 +243,8 @@ async def process_photo_setting(update: Update, context):
     DYNAMIC_STORAGE["welcome_photo"] = photo_file
 
     await update.message.reply_text(
-        f"✅ **Welcome (Main Menu) ki photo update ho gayi hai!**
-
-"
-        f"📋 **Is File ID ko copy karke code mein `DEFAULT_PHOTO` par daal sakte hain:**
-
-`{photo_file}`",
+        f"✅ **Welcome (Main Menu) ki photo update ho gayi hai!**\n\n"
+        f"📋 **Is File ID ko copy karke code mein `DEFAULT_PHOTO` par daal sakte hain:**\n\n`{photo_file}`",
         parse_mode="Markdown"
     )
 
@@ -283,7 +256,6 @@ async def handle_admin_video(update: Update, context):
     if update.effective_user.id != ADMIN_USER_ID:
         return
 
-    # Agar `/setdemo 1` jaisa caption saath ho toh direct set kar dein
     caption_text = (update.message.caption or "").strip().lower()
     video_file_id = update.message.video.file_id
 
@@ -294,11 +266,8 @@ async def handle_admin_video(update: Update, context):
             DEMO_CLIPS[str(slot_num)] = video_file_id
             save_demo_clips(DEMO_CLIPS)
             await update.message.reply_text(
-                f"✅ **Demo {slot_num} / 10 clip direct set ho gayi!**
-
-"
-                f"📋 **File ID:**
-`{video_file_id}`",
+                f"✅ **Demo {slot_num} / 10 clip direct set ho gayi!**\n\n"
+                f"📋 **File ID:**\n`{video_file_id}`",
                 parse_mode="Markdown"
             )
             return
@@ -307,11 +276,8 @@ async def handle_admin_video(update: Update, context):
     context.user_data["awaiting_demo_slot"] = True
 
     await update.message.reply_text(
-        "🎥 **Video clip mil gayi!**
-
-"
-        "Ab is clip ko kaunse number par set karna hai, woh likhkar bhejein:
-"
+        "🎥 **Video clip mil gayi!**\n\n"
+        "Ab is clip ko kaunse number par set karna hai, woh likhkar bhejein:\n"
         "👉 **`demo 1`** se **`demo 10`** tak (jaise **`demo 1`** ya **`demo 2`**).",
         parse_mode="Markdown"
     )
@@ -375,9 +341,7 @@ async def button_handler(update: Update, context):
             except Exception as e:
                 await context.bot.send_message(
                     chat_id=query.message.chat_id,
-                    text=get_demo_frame_caption(index, is_missing=True) + f"
-
-❌ Video error: `{str(e)}`",
+                    text=get_demo_frame_caption(index, is_missing=True) + f"\n\n❌ Video error: `{str(e)}`",
                     reply_markup=keyboard,
                     parse_mode="Markdown"
                 )
@@ -398,15 +362,10 @@ async def button_handler(update: Update, context):
         pkg_photo_path = pkg["photo"]
 
         text = (
-            "🔥💎 **SELECTED VIP FILE** 💎🔥
-"
-            "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-"
-            f"📦 **{pkg['name']}**
-"
-            f"💰 Price: **Rs.{pkg['price']}**
-
-"
+            "🔥💎 **SELECTED VIP FILE** 💎🔥\n"
+            "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n"
+            f"📦 **{pkg['name']}**\n"
+            f"💰 Price: **Rs.{pkg['price']}**\n\n"
             "✨ **Payment karne ke liye niche diye gaye button par click karein:** 👇"
         )
         keyboard = InlineKeyboardMarkup([
@@ -440,9 +399,7 @@ async def button_handler(update: Update, context):
         except Exception as e:
             await context.bot.send_message(
                 chat_id=query.message.chat_id,
-                text=text + f"
-
-*(Error: {str(e)})*",
+                text=text + f"\n\n*(Error: {str(e)})*",
                 reply_markup=keyboard,
                 parse_mode="Markdown"
             )
@@ -461,17 +418,11 @@ async def button_handler(update: Update, context):
         try:
             qr_file_path = generate_upi_qr(pkg["price"], pkg["name"], user_id)
             caption = (
-                "🚨📱 **SCAN & PAY INSTRUCTIONS** 📱🚨
-"
-                "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
-"
-                f"📦 **{pkg['name']}**
-"
-                f"💰 Price: **Rs.{pkg['price']}**
-
-"
-                f"1️⃣ Is QR Code ko scan karke **Rs.{pkg['price']}** pay karein (`{UPI_ID}`).
-"
+                "🚨📱 **SCAN & PAY INSTRUCTIONS** 📱🚨\n"
+                "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬\n"
+                f"📦 **{pkg['name']}**\n"
+                f"💰 Price: **Rs.{pkg['price']}**\n\n"
+                f"1️⃣ Is QR Code ko scan karke **Rs.{pkg['price']}** pay karein (`{UPI_ID}`).\n"
                 f"2️⃣ Payment karne ke baad is chat mein **Payment ka Screenshot** bhejien taaki aapko turant link mil sake."
             )
             keyboard = InlineKeyboardMarkup([
@@ -519,11 +470,8 @@ async def handle_media(update: Update, context):
     pkg = PACKAGES.get(last_file_key, PACKAGES["file_1"])
 
     text = (
-        "📸 **Screenshot Received Successfully!**
-
-"
-        f"🎉 File: **{pkg['name']}**
-"
+        "📸 **Screenshot Received Successfully!**\n\n"
+        f"🎉 File: **{pkg['name']}**\n"
         "✨ Aapka payment screenshot mil gaya hai. Niche diye gaye button se apna VIP Access link kholen:"
     )
     keyboard = InlineKeyboardMarkup([
@@ -568,3 +516,4 @@ def webhook():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
+        
