@@ -343,7 +343,7 @@ def get_main_menu_keyboard():
             InlineKeyboardButton(f"{pkg['name']}  ━━  ₹{pkg['price']}", callback_data=key)
         ])
 
-    keyboard.append([InlineKeyboardButton("🎬 ━━ 𝐖𝐀𝐓𝐂𝐇 𝐅𝐑𝐄𝐄 𝐇𝐃 𝐃𝐄𝐌𝐎 (𝟏–𝟏𝟎) ━━ 🔥", callback_data="demo_1")])
+    keyboard.append([InlineKeyboardButton("🎬 ━━🅵🆁🅴🅴 ..🅳🅴🅼🅾.. 🅽🅾🆆━━ ", callback_data="demo_1")])
     keyboard.append([InlineKeyboardButton("💎 ━━ 𝟐𝟒/𝟕 𝐕𝐈𝐏 𝐇𝐞𝐥𝐩 & 𝐒𝐮𝐩𝐩𝐨𝐫𝐭 ━━ 💬", url=SUPPORT_LINK)])
 
     return InlineKeyboardMarkup(keyboard)
