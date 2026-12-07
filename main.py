@@ -303,12 +303,12 @@ DYNAMIC_STORAGE = {
 # ==================== 8 PREMIUM VIP PACKAGES ====================
 PACKAGES = {
     "file_1": {"name": "👑 01 All Mix Content VIP Access", "price": 249, "link": "https://t.me/+s4Zzmwni59diNjU1"},
-    "file_2": {"name": "💎 02 Rap & Big File HD Vault", "price": 89, "link": "https://t.me/+_AILkUGhVnVkMzBl"},
-    "file_3": {"name": "🔥 03 Mom & Son Exclusive Pack", "price": 45, "link": "https://t.me/+qjTxEmHC-z4wMzE1"},
-    "file_4": {"name": "🎬 04 Insta Viral Reels & Clips", "price": 40, "link": "https://t.me/+LmzeU14SK_I0MGY9"},
-    "file_5": {"name": "🌊 05 Ganga Bath VIP Group", "price": 199, "link": "https://t.me/+jMs1EZ3RLSc1Yjhl"},
+    "file_2": {"name": "🔥 02 Rap & Big File HD Vault", "price": 89, "link": "https://t.me/+_AILkUGhVnVkMzBl"},
+    "file_3": {"name": "❤️ 03 Mom & Son Exclusive Pack", "price": 45, "link": "https://t.me/+qjTxEmHC-z4wMzE1"},
+    "file_4": {"name": "🥵 04 Insta Viral Reels & Clips", "price": 40, "link": "https://t.me/+LmzeU14SK_I0MGY9"},
+    "file_5": {"name": "🌊💦 05 Ganga Bath VIP Group", "price": 199, "link": "https://t.me/+jMs1EZ3RLSc1Yjhl"},
     "file_6": {"name": "🎥 06 Bath Camera Hidden Collection", "price": 55, "link": "https://t.me/+G4yBWASYMzYzOTc9"},
-    "file_7": {"name": "⚡ 07 CP Girl Special Vault", "price": 65, "link": "https://t.me/+f9i3BlsoUeZiZmY1"},
+    "file_7": {"name": "⚡🔥 07 CP Girl Special Vault", "price": 65, "link": "https://t.me/+f9i3BlsoUeZiZmY1"},
     "file_8": {"name": "🌟 08 Sister & Brother Special Pack", "price": 30, "link": "https://t.me/+BYOIdmg4w3c2MjQ1"},
 }
 
@@ -343,7 +343,7 @@ def get_main_menu_keyboard():
             InlineKeyboardButton(f"{pkg['name']}  ━━  ₹{pkg['price']}", callback_data=key)
         ])
 
-    keyboard.append([InlineKeyboardButton("🎬 ━━🅵🆁🅴🅴 ..🅳🅴🅼🅾.. 🅽🅾🆆━━ ", callback_data="demo_1")])
+    keyboard.append([InlineKeyboardButton("🎬 🅵🆁🅴🅴 ..🅳🅴🅼🅾.. 🅽🅾🆆 ", callback_data="demo_1")])
     keyboard.append([InlineKeyboardButton("💎 ━━ 𝟐𝟒/𝟕 𝐕𝐈𝐏 𝐇𝐞𝐥𝐩 & 𝐒𝐮𝐩𝐩𝐨𝐫𝐭 ━━ 💬", url=SUPPORT_LINK)])
 
     return InlineKeyboardMarkup(keyboard)
