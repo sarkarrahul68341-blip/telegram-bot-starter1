@@ -2,13 +2,19 @@ import os
 import io
 import json
 import uuid
+import time
+import hmac
+import hashlib
+import logging
 import asyncio
 import urllib.parse
+import httpx
 import qrcode
 from PIL import Image
 from flask import Flask, request
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, MessageHandler, filters
+from telegram.request import HTTPXRequest
 
 # ==================== CONFIGURATION ====================
 
@@ -999,7 +1005,14 @@ async def handle_media(update: Update, context):
 
 
 def create_bot_application():
-    bot_app = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
+    # retries covers failures while connecting (TCP and TLS), before anything is
+    # sent, so a retry can never deliver a message twice.
+    transport = httpx.AsyncHTTPTransport(
+        retries=3,
+        limits=httpx.Limits(max_connections=20, max_keepalive_connections=20),
+    )
+    telegram_request = HTTPXRequest(httpx_kwargs={"transport": transport})
+    bot_app = Application.builder().token(TELEGRAM_BOT_TOKEN).request(telegram_request).build()
     bot_app.add_handler(CommandHandler("start", start))
     bot_app.add_handler(CommandHandler("setphoto", process_photo_setting))
     bot_app.add_handler(CommandHandler("setpkgphoto", process_shared_package_photo))
@@ -1011,23 +1024,95 @@ def create_bot_application():
     return bot_app
 
 
+# ==================== BOT RUNTIME ====================
+# One bot per worker process, on one event loop that lives as long as the process,
+# so connections and context.user_data survive between updates.
+_loop = None
+_loop_lock = threading.Lock()
+_bot_app = None
+_bot_app_lock = None
+
+
+def run_in_bot_loop(coro):
+    global _loop
+    with _loop_lock:
+        if _loop is None:
+            _loop = asyncio.new_event_loop()
+            threading.Thread(target=_loop.run_forever, daemon=True).start()
+    return asyncio.run_coroutine_threadsafe(coro, _loop).result()
+
+
+async def get_bot_application():
+    global _bot_app, _bot_app_lock
+    if _bot_app_lock is None:
+        _bot_app_lock = asyncio.Lock()
+    async with _bot_app_lock:
+        if _bot_app is None:
+            bot_app = create_bot_application()
+            try:
+                await bot_app.initialize()
+            except Exception:
+                await bot_app.shutdown()
+                raise
+            _bot_app = bot_app
+    return _bot_app
+
+
+async def process_update_async(json_data):
+    bot_app = await get_bot_application()
+    await bot_app.process_update(Update.de_json(json_data, bot_app.bot))
+
+
+# ==================== WEBHOOK REGISTRATION ====================
+WEBHOOK_PATH = "/webhook"
+# Telegram sends this back in a header, which proves a request really came from it.
+# Derived from the token so there is no extra variable to configure.
+WEBHOOK_SECRET = hmac.new(TELEGRAM_BOT_TOKEN.encode(), b"telegram-webhook", hashlib.sha256).hexdigest()
+
+
+async def register_webhook(domain):
+    bot = (await get_bot_application()).bot
+    current_url = (await bot.get_webhook_info()).url
+    # Another deployment using the same token (a preview, a local run) must not
+    # take the webhook away from the one that owns it.
+    if current_url and urllib.parse.urlsplit(current_url).hostname != domain.lower():
+        logging.warning("Webhook belongs to another host; leaving it unchanged.")
+        return
+    await bot.set_webhook(url=f"https://{domain}{WEBHOOK_PATH}", secret_token=WEBHOOK_SECRET)
+    logging.warning("Telegram webhook registered at https://%s%s", domain, WEBHOOK_PATH)
+
+
+def _register_webhook_until_done(domain):
+    delay = 2
+    while True:
+        try:
+            run_in_bot_loop(register_webhook(domain))
+            return
+        except Exception as e:
+            # Only the class name: error text could include the token.
+            logging.error("Webhook registration failed (%s); retrying in %ss", type(e).__name__, delay)
+            time.sleep(delay)
+            delay = min(delay * 2, 300)
+
+
+# WEBHOOK_DOMAIN overrides Railway's domain, for a webhook on a custom domain.
+_webhook_domain = os.getenv("WEBHOOK_DOMAIN") or os.getenv("RAILWAY_PUBLIC_DOMAIN")
+if _webhook_domain and os.getenv("RAILWAY_SERVICE_ID"):
+    threading.Thread(target=_register_webhook_until_done, args=(_webhook_domain,), daemon=True).start()
+
+
 # ==================== FLASK ROUTES ====================
 @app.route("/")
 def home():
     return "Telegram Bot Webhook Server is Running!"
 
 
-@app.route(f"/{TELEGRAM_BOT_TOKEN}", methods=["POST"])
+@app.route(WEBHOOK_PATH, methods=["POST"])
 def webhook():
-    json_data = request.get_json(force=True)
-
-    async def process_update_async():
-        bot_app = create_bot_application()
-        async with bot_app:
-            update = Update.de_json(json_data, bot_app.bot)
-            await bot_app.process_update(update)
-
-    asyncio.run(process_update_async())
+    received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+    if not hmac.compare_digest(received.encode(), WEBHOOK_SECRET.encode()):
+        return "Forbidden", 403
+    run_in_bot_loop(process_update_async(request.get_json(force=True)))
     return "OK", 200
 
 
