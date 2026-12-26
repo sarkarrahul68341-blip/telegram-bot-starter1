@@ -4,3 +4,4 @@ gunicorn
 python-telegram-bot
 qrcode[pil]
 Pillow
+httpx
