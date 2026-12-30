@@ -79,7 +79,7 @@ PACKAGES: Dict[str, Dict[str, Any]] = {
         ),
     },
     "file_2": {
-        "name": "🔥 02 Rap & Big File HD Vault",
+        "name": "🔥 02 Rape gorup video & file ",
         "price": 89,
         "link": "https://t.me/+_AILkUGhVnVkMzBl",
         "style": "danger",
