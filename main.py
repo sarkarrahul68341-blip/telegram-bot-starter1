@@ -103,7 +103,7 @@ PACKAGES: Dict[str, Dict[str, Any]] = {
         ),
     },
     "file_4": {
-        "name": "🥵 04 Insta Viral Reels & Clips",
+        "name": "🥵 04 Insta Viral Access 🔞 ",
         "price": 40,
         "link": "https://t.me/+LmzeU14SK_I0MGY9",
         "style": "success",
@@ -139,7 +139,7 @@ PACKAGES: Dict[str, Dict[str, Any]] = {
         ),
     },
     "file_7": {
-        "name": "⚡🔥 07 CP Girl Special Vault",
+        "name": "⚡🔥 07 Child Girl Special Vault",
         "price": 65,
         "link": "https://t.me/+f9i3BlsoUeZiZmY1",
         "style": "success",
